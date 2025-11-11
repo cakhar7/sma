@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Dashboard - Sistem Manajemen Sekolah</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#198754">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-success fixed-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="index.html">
+                <i class="bi bi-book"></i> SekolahKu - Guru
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarTeacher">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarTeacher">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <span class="navbar-text me-3">
+                            <i class="bi bi-person-circle"></i> 
+                            <span id="teacherName">Guru</span> - 
+                            <span id="teacherSubject">Mata Pelajaran</span>
+                        </span>
+                    </li>
+                    <li class="nav-item">
+                        <button class="btn btn-outline-light btn-sm" id="logoutBtn">
+                            <i class="bi bi-box-arrow-right"></i> Logout
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid" style="margin-top: 56px;">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-lg-2 col-md-3 sidebar bg-dark">
+                <div class="d-flex flex-column flex-shrink-0 p-3 text-white">
+                    <button class="btn btn-success btn-sm d-lg-none mb-3 w-100" id="sidebarToggle">
+                        <i class="bi bi-list"></i> Menu
+                    </button>
+                    <ul class="nav nav-pills flex-column mb-auto">
+                        <li class="nav-item">
+                            <a href="#dashboard" class="nav-link active" data-bs-toggle="tab">
+                                <i class="bi bi-speedometer2 me-2"></i> Dashboard
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#materials" class="nav-link" data-bs-toggle="tab">
+                                <i class="bi bi-file-earmark-text me-2"></i> Materi Pembelajaran
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#quizzes" class="nav-link" data-bs-toggle="tab">
+                                <i class="bi bi-question-circle me-2"></i> Kuis & Soal
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#students" class="nav-link" data-bs-toggle="tab">
+                                <i class="bi bi-people me-2"></i> Data Siswa
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-lg-10 col-md-9 ms-sm-auto px-4 py-4">
+                <div class="tab-content">
+                    <!-- Dashboard Tab -->
+                    <div class="tab-pane fade show active" id="dashboard">
+                        <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                            <h1 class="h2">Dashboard Guru</h1>
+                            <button class="btn btn-outline-primary btn-sm" onclick="teacherManager.loadDashboard()">
+                                <i class="bi bi-arrow-clockwise"></i> Refresh
+                            </button>
+                        </div>
+
+                        <!-- Stats Cards -->
+                        <div class="row g-4 mb-4">
+                            <div class="col-xl-3 col-md-6">
+                                <div class="card stat-card">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between">
+                                            <div>
+                                                <h5 class="card-title">Materi Saya</h5>
+                                                <h2 class="text-primary" id="totalMaterials">0</h2>
+                                            </div>
+                                            <div class="align-self-center">
+                                                <i class="bi bi-file-earmark-text display-4 text-primary"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-xl-3 col-md-6">
+                                <div class="card stat-card success">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between">
+                                            <div>
+                                                <h5 class="card-title">Kuis Saya</h5>
+                                                <h2 class="text-success" id="totalQuizzes">0</h2>
+                                            </div>
+                                            <div class="align-self-center">
+                                                <i class="bi bi-question-circle display-4 text-success"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-xl-3 col-md-6">
+                                <div class="card stat-card warning">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between">
+                                            <div>
+                                                <h5 class="card-title">Total Siswa</h5>
+                                                <h2 class="text-warning" id="totalStudents">0</h2>
+                                            </div>
+                                            <div class="align-self-center">
+                                                <i class="bi bi-people display-4 text-warning"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-xl-3 col-md-6">
+                                <div class="card stat-card info">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between">
+                                            <div>
+                                                <h5 class="card-title">Kuis Dikerjakan</h5>
+                                                <h2 class="text-info" id="completedQuizzes">0</h2>
+                                            </div>
+                                            <div class="align-self-center">
+                                                <i class="bi bi-clipboard-check display-4 text-info"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recent Activities -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5 class="card-title mb-0">
+                                            <i class="bi bi-file-earmark-text me-2"></i> Materi Terbaru
+                                        </h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="recentMaterials">
+                                            <div class="text-center text-muted">Memuat materi terbaru...</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5 class="card-title mb-0">
+                                            <i class="bi bi-question-circle me-2"></i> Kuis Terbaru
+                                        </h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="recentQuizzes">
+                                            <div class="text-center text-muted">Memuat kuis terbaru...</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Actions -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5 class="card-title mb-0">Aksi Cepat</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="row g-3">
+                                            <div class="col-md-4">
+                                                <button class="btn btn-success w-100" onclick="materiManager.showMateriModal()">
+                                                    <i class="bi bi-file-earmark-plus"></i> Buat Materi Baru
+                                                </button>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <button class="btn btn-warning w-100" onclick="teacherQuizManager.showCreateQuizModal()">
+                                                    <i class="bi bi-plus-circle"></i> Buat Kuis Baru
+                                                </button>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <button class="btn btn-info w-100" onclick="teacherManager.loadStudents()">
+                                                    <i class="bi bi-eye"></i> Lihat Data Siswa
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Materials Management Tab -->
+                    <div class="tab-pane fade" id="materials">
+                        <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                            <h1 class="h2">Manajemen Materi Pembelajaran</h1>
+                            <button class="btn btn-success" onclick="materiManager.showMateriModal()">
+                                <i class="bi bi-plus-circle"></i> Tambah Materi
+                            </button>
+                        </div>
+
+                        <!-- Backup & Restore Section -->
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">
+                                    <i class="bi bi-download"></i> Backup & Restore Data
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row g-3">
+                                    <!-- Export Section -->
+                                    <div class="col-md-6">
+                                        <h6>Export Data</h6>
+                                        <div class="d-grid gap-2">
+                                            <button class="btn btn-outline-success" id="exportMateriBtn">
+                                                <i class="bi bi-file-arrow-down"></i> Export Materi
+                                            </button>
+                                            <button class="btn btn-outline-warning" id="exportQuizBtn">
+                                                <i class="bi bi-file-arrow-down"></i> Export Kuis
+                                            </button>
+                                            <button class="btn btn-outline-primary" id="exportAllBtn">
+                                                <i class="bi bi-download"></i> Export Semua Data
+                                            </button>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Import Section -->
+                                    <div class="col-md-6">
+                                        <h6>Import Data</h6>
+                                        <div class="d-grid gap-2">
+                                            <button class="btn btn-outline-info" id="importMateriBtn">
+                                                <i class="bi bi-file-arrow-up"></i> Import Materi
+                                            </button>
+                                            <button class="btn btn-outline-warning" id="importQuizBtn">
+                                                <i class="bi bi-file-arrow-up"></i> Import Kuis
+                                            </button>
+                                            <button class="btn btn-outline-primary" id="importAllBtn">
+                                                <i class="bi bi-upload"></i> Import Semua Data
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Quick Actions -->
+                                <div class="mt-3 p-3 bg-light rounded">
+                                    <small class="text-muted">
+                                        <i class="bi bi-info-circle"></i> 
+                                        <strong>Tips:</strong> Backup data secara berkala untuk mencegah kehilangan data. 
+                                        File backup berformat JSON dan bisa dibuka dengan text editor.
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Materials Table -->
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-hover">
+                                        <thead class="table-dark">
+                                            <tr>
+                                                <th>Mata Pelajaran</th>
+                                                <th>Kelas</th>
+                                                <th>Judul Materi</th>
+                                                <th>Jenis</th>
+                                                <th>Tanggal Dibuat</th>
+                                                <th>Aksi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="materialsTableBody">
+                                            <tr>
+                                                <td colspan="6" class="text-center text-muted">Memuat data materi...</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quizzes Management Tab -->
+                    <div class="tab-pane fade" id="quizzes">
+                        <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                            <h1 class="h2">Manajemen Kuis & Soal</h1>
+                            <div>
+                                <button class="btn btn-success" onclick="teacherQuizManager.showCreateQuizModal()">
+                                    <i class="bi bi-plus-circle"></i> Buat Kuis Baru
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-hover">
+                                        <thead class="table-dark">
+                                            <tr>
+                                                <th>Mata Pelajaran</th>
+                                                <th>Judul Kuis</th>
+                                                <th>Jumlah Soal</th>
+                                                <th>Status</th>
+                                                <th>Tanggal Dibuat</th>
+                                                <th>Aksi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="quizzesTableBody">
+                                            <tr>
+                                                <td colspan="6" class="text-center text-muted">Memuat data kuis...</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Students View Tab -->
+                    <div class="tab-pane fade" id="students">
+                        <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                            <h1 class="h2">Data Siswa</h1>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-hover">
+                                        <thead class="table-dark">
+                                            <tr>
+                                                <th>NISN</th>
+                                                <th>Nama Lengkap</th>
+                                                <th>Kelas</th>
+                                                <th>Status</th>
+                                                <th>Aksi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="studentsTableBody">
+                                            <tr>
+                                                <td colspan="5" class="text-center text-muted">Memuat data siswa...</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Material Modal -->
+    <div class="modal fade" id="materiModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="materiModalTitle">Tambah Materi Baru</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="materiForm">
+                        <input type="hidden" id="materiId">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="materiJudul" class="form-label">Judul Materi *</label>
+                                    <input type="text" class="form-control" id="materiJudul" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="materiMapel" class="form-label">Mata Pelajaran *</label>
+                                    <select class="form-select" id="materiMapel" required>
+                                        <option value="">Pilih Mata Pelajaran</option>
+                                        <option value="Matematika">Matematika</option>
+                                        <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+                                        <option value="IPA">IPA</option>
+                                        <option value="IPS">IPS</option>
+                                        <option value="Bahasa Inggris">Bahasa Inggris</option>
+                                        <option value="PKN">PKN</option>
+                                        <option value="Sejarah">Sejarah</option>
+                                        <option value="Seni Budaya">Seni Budaya</option>
+                                        <option value="PJOK">PJOK</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="materiKelas" class="form-label">Kelas *</label>
+                                    <select class="form-select" id="materiKelas" required>
+                                        <option value="">Pilih Kelas</option>
+                                        <option value="7A">7A</option>
+                                        <option value="7B">7B</option>
+                                        <option value="8A">8A</option>
+                                        <option value="8B">8B</option>
+                                        <option value="9A">9A</option>
+                                        <option value="9B">9B</option>
+                                        <option value="10A">10A</option>
+                                        <option value="10B">10B</option>
+                                        <option value="11A">11A</option>
+                                        <option value="11B">11B</option>
+                                        <option value="12A">12A</option>
+                                        <option value="12B">12B</option>
+                                        <option value="Semua">Semua Kelas</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="materiType" class="form-label">Jenis Materi *</label>
+                                    <select class="form-select" id="materiType" required>
+                                        <option value="link">Link URL</option>
+                                        <option value="file">File (PDF/PPT)</option>
+                                        <option value="text">Teks</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="materiDeskripsi" class="form-label">Deskripsi</label>
+                            <textarea class="form-control" id="materiDeskripsi" rows="3" placeholder="Deskripsi singkat materi..."></textarea>
+                        </div>
+                        
+                        <!-- Link Input Group -->
+                        <div id="linkGroup">
+                            <div class="mb-3">
+                                <label for="materiLink" class="form-label">Link URL *</label>
+                                <input type="url" class="form-control" id="materiLink" placeholder="https://example.com/materi">
+                            </div>
+                        </div>
+                        
+                        <!-- File Input Group -->
+                        <div id="fileGroup" style="display: none;">
+                            <div class="mb-3">
+                                <label for="materiFile" class="form-label">Upload File *</label>
+                                <input type="file" class="form-control" id="materiFile" accept=".pdf,.ppt,.pptx,.doc,.docx">
+                                <div class="form-text">Format yang didukung: PDF, PPT, DOC (Maks. 10MB)</div>
+                            </div>
+                            <div id="filePreview"></div>
+                        </div>
+
+                        <!-- Text Input Group -->
+                        <div id="textGroup" style="display: none;">
+                            <div class="mb-3">
+                                <label for="materiContent" class="form-label">Konten Materi *</label>
+                                <textarea class="form-control" id="materiContent" rows="6" placeholder="Tulis konten materi di sini..."></textarea>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-success" id="saveMateriBtn">Simpan Materi</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Quiz Modal -->
+    <div class="modal fade" id="createQuizModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="quizModalTitle">Buat Kuis Baru</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="quizForm">
+                        <input type="hidden" id="quizId">
+                        
+                        <!-- Basic Quiz Info -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="quizSubject" class="form-label">Mata Pelajaran *</label>
+                                    <select class="form-select" id="quizSubject" required>
+                                        <option value="">Pilih Mata Pelajaran</option>
+                                        <option value="Matematika">Matematika</option>
+                                        <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+                                        <option value="IPA">IPA</option>
+                                        <option value="IPS">IPS</option>
+                                        <option value="Bahasa Inggris">Bahasa Inggris</option>
+                                        <option value="PKN">PKN</option>
+                                        <option value="Sejarah">Sejarah</option>
+                                        <option value="Seni Budaya">Seni Budaya</option>
+                                        <option value="PJOK">PJOK</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="quizTitle" class="form-label">Judul Kuis *</label>
+                                    <input type="text" class="form-control" id="quizTitle" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="quizDescription" class="form-label">Deskripsi Kuis</label>
+                            <textarea class="form-control" id="quizDescription" rows="2" placeholder="Deskripsi singkat tentang kuis ini..."></textarea>
+                        </div>
+
+                        <!-- Time Settings -->
+                        <div class="mb-3 time-setting">
+                            <label class="form-label">Pengaturan Waktu</label>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label for="timePerQuestion" class="form-label">Waktu per Soal (menit)</label>
+                                    <select class="form-select" id="timePerQuestion">
+                                        <option value="0">Tanpa batas waktu</option>
+                                        <option value="1">1 menit</option>
+                                        <option value="2">2 menit</option>
+                                        <option value="3">3 menit</option>
+                                        <option value="5">5 menit</option>
+                                        <option value="10">10 menit</option>
+                                        <option value="15">15 menit</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Total Waktu Kuis</label>
+                                    <div>
+                                        <span id="totalTime" class="badge bg-secondary timer-badge">Tidak ada batas waktu</span>
+                                    </div>
+                                    <small class="text-muted">Total waktu akan dihitung otomatis berdasarkan jumlah soal</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quiz Schedule -->
+                        <div class="mb-3 schedule-setting">
+                            <label class="form-label">Jadwal Kuis</label>
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="quizScheduleEnabled">
+                                <label class="form-check-label fw-bold" for="quizScheduleEnabled">
+                                    Atur jadwal kuis tersedia
+                                </label>
+                            </div>
+                            
+                            <div class="row" id="scheduleFields" style="display: none;">
+                                <div class="col-md-6">
+                                    <label for="quizStartTime" class="form-label">Waktu Mulai *</label>
+                                    <input type="datetime-local" class="form-control" id="quizStartTime">
+                                    <small class="text-muted">Kapan kuis mulai bisa dikerjakan</small>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="quizEndTime" class="form-label">Waktu Berakhir *</label>
+                                    <input type="datetime-local" class="form-control" id="quizEndTime">
+                                    <small class="text-muted">Kapan kuis berakhir dan tidak bisa dikerjakan</small>
+                                </div>
+                                <div class="col-12 mt-2">
+                                    <div class="alert alert-info">
+                                        <small>
+                                            <i class="bi bi-info-circle"></i> 
+                                            <strong>Info:</strong> Kuis hanya akan tersedia untuk dikerjakan dalam rentang waktu yang ditentukan. 
+                                            Di luar waktu tersebut, kuis akan ditandai sebagai "Kadaluarsa" atau "Akan Datang".
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div id="scheduleInfo" class="alert alert-warning mt-2">
+                                <small>
+                                    <i class="bi bi-clock"></i> 
+                                    <strong>Status saat ini:</strong> Kuis akan selalu tersedia untuk dikerjakan kapan saja.
+                                </small>
+                            </div>
+                        </div>
+
+                        <hr>
+                        
+                        <!-- Questions Section -->
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6>Daftar Soal</h6>
+                            <button type="button" class="btn btn-primary btn-sm" id="addQuestionBtn">
+                                <i class="bi bi-plus-circle"></i> Tambah Soal
+                            </button>
+                        </div>
+                        
+                        <div id="questionsContainer">
+                            <!-- Questions will be added here dynamically -->
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-success" id="saveQuizBtn">Simpan Kuis</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Hasil Kuis -->
+    <div class="modal fade" id="quizResultsModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Hasil Kuis</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="quizResultsBody">
+                    <!-- Content will be loaded here -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Detail Hasil Siswa -->
+    <div class="modal fade" id="studentResultDetailModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Detail Hasil Siswa</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="studentResultDetailBody">
+                    <!-- Content will be loaded here -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Material Detail Modal -->
+    <div class="modal fade" id="materialDetailModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Detail Materi</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="materialDetailContent">
+                        <!-- Material details will be loaded here -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quiz Details Modal -->
+    <div class="modal fade" id="quizDetailsModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Detail Kuis</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="quizDetailsBody">
+                        <!-- Quiz details will be loaded here -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student View Modal -->
+    <div class="modal fade" id="studentViewModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="studentViewTitle">Detail Siswa</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="studentViewContent">
+                        <!-- Student details will be loaded here -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar Overlay for Mobile -->
+    <div class="sidebar-overlay"></div>
+
+    <!-- Debug Panel -->
+    <div id="debugInfo" style="display: none; position: fixed; bottom: 10px; right: 10px; background: #f8f9fa; padding: 10px; border: 1px solid #ddd; border-radius: 5px; z-index: 1000; max-width: 300px;">
+        <h6>Update Info - Guru</h6>
+        <div id="debugContent"></div>
+        <button class="btn btn-sm btn-secondary mt-2" onclick="refreshDebugInfo()">Refresh</button>
+        <button class="btn btn-sm btn-danger mt-2" onclick="toggleDebug()">Hide</button>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/teacher.js"></script>
+    <script src="js/materi.js"></script>
+    <script src="js/teacher-quiz.js"></script>
+    <script src="js/mobile.js"></script>
+    <script src="js/data-sync.js"></script>
+    <script src="js/backup-manager.js"></script>
+    
+    <script>
+    function toggleDebug() {
+        const debug = document.getElementById('debugInfo');
+        debug.style.display = debug.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function refreshDebugInfo() {
+        const materials = JSON.parse(localStorage.getItem('school_materials') || '[]');
+        const quizzes = JSON.parse(localStorage.getItem('school_quizzes') || '[]');
+        const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+        
+        document.getElementById('debugContent').innerHTML = `
+            <div><strong>User:</strong> ${currentUser.name} (${currentUser.role})</div>
+            <div><strong>Materials:</strong> ${materials.length}</div>
+            <div><strong>Quizzes:</strong> ${quizzes.length}</div>
+            <div><strong>Time:</strong> ${new Date().toLocaleTimeString()}</div>
+            <hr>
+            <div><strong>Last 3 Materials:</strong></div>
+            ${materials.slice(-3).map(m => `<div>• ${m.judul} (${m.kelas})</div>`).join('')}
+        `;
+    }
+
+    // Tampilkan debug info
+    setTimeout(() => {
+        document.getElementById('debugInfo').style.display = 'block';
+        refreshDebugInfo();
+    }, 2000);
+
+    // Initialize when DOM is loaded
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('🚀 Initializing Guru Dashboard...');
+        
+        // Initialize teacher manager
+        if (typeof TeacherManager !== 'undefined') {
+            window.teacherManager = new TeacherManager();
+        }
+        
+        // Initialize materi manager
+        if (typeof MateriManager !== 'undefined') {
+            window.materiManager = new MateriManager();
+        }
+        
+        // Initialize quiz manager
+        if (typeof TeacherQuizManager !== 'undefined') {
+            window.teacherQuizManager = new TeacherQuizManager();
+        }
+        
+        // Initialize backup manager
+        if (typeof BackupManager !== 'undefined') {
+            window.backupManager = new BackupManager();
+        }
+        
+        console.log('✅ Guru Dashboard initialized successfully');
+    });
+    </script>
+</body>
+</html>
