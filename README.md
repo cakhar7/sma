@@ -1,0 +1,2 @@
+# sma
+managemnt sekolah
